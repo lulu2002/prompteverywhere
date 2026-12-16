@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PromptEverywhere",
+  "mainBinaryName": "prompteverywhere",
+  "version": "0.1.3",
+  "identifier": "app.prompteverywhere",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "rpm", "appimage", "nsis", "msi", "dmg"],
+    "category": "Utility",
+    "shortDescription": "隨地語音 Prompt",
+    "longDescription": "在任何視窗按快捷鍵講話,即時辨識,結束後文字直接進剪貼簿或自動貼上。支援 Soniox、Deepgram、OpenAI 等辨識服務。",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "deb": {
+        "depends": ["wl-clipboard", "pipewire-bin"],
+        "recommends": ["playerctl", "wireplumber", "ydotool"]
+      },
+      "rpm": {
+        "depends": ["wl-clipboard", "pipewire-utils"],
+        "recommends": ["playerctl", "wireplumber", "ydotool"]
+      }
+    }
+  }
+}

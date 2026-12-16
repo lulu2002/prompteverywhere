@@ -1,113 +1,63 @@
-# kde-voice-input
+# 隨地語音 Prompt(PromptEverywhere)
 
-KDE Wayland 語音輸入工具,可選 [Deepgram](https://deepgram.com)、[Soniox](https://soniox.com)、
-[OpenAI](https://platform.openai.com) 作為辨識服務。
-
-按全域快捷鍵(預設 `Meta+H`)→ 跳出聆聽 popup → 講話 →
-按 **Enter**(或再按一次快捷鍵)→ 文字進剪貼簿,`Ctrl+V` 貼到任何視窗。`Esc` 取消。
-
-錄音期間會自動暫停正在播放的音樂、把耳機/喇叭靜音(所有聲音都先不播)、把 Discord 等 app 的麥克風靜音,結束後恢復。
+在任何視窗按一個快捷鍵就開始講話,邊講邊出現即時字幕。講完再按一次,文字就進剪貼簿,也可以設定成自動貼上。
+支援 Windows、macOS、Linux,常駐在系統匣,所有設定都在圖形介面裡調整。
 
 ## 安裝
 
-從 [Releases](../../releases) 下載對應的套件:
+到 [Releases](../../releases) 下載對應平台的安裝包:
 
-```bash
-# Fedora / RHEL 系
-sudo dnf install ./kde-voice-input-*.rpm
-
-# Ubuntu / Debian 系
-sudo apt install ./kde-voice-input_*.deb
-```
-
-依賴(PySide6、websockets、wl-clipboard、PipeWire 工具)會自動安裝。
-
-### 首次設定(每個使用者跑一次)
-
-```bash
-kde-voice-input --setup
-```
-
-會引導你:
-
-1. 建立設定檔並填入 API key
-2. 註冊 KDE 全域快捷鍵 `Meta+H`(可到 系統設定 → 快捷鍵 修改)
-3. 建立 KWin 視窗規則:popup 拖到哪,下次就出現在哪
-
-### 從 deepgram-dictate 升級
-
-新套件會取代舊的 `deepgram-dictate`。安裝後執行一次 `kde-voice-input --setup`:
-設定檔、快捷鍵、KWin 視窗規則會自動轉移。舊設定檔 `~/.config/deepgram-dictate/` 不會被刪除。
-
-## 選擇辨識服務
-
-| provider | 模式 | 特點 |
+| 平台 | 檔案 | 備註 |
 |---|---|---|
-| `deepgram` | 串流,即時字幕 | 預設 `nova-3` |
-| `soniox` | 串流,即時字幕 | 同一句中英夾雜的辨識表現好 |
-| `openai` | 錄完整段才辨識 | `gpt-transcribe`,沒有即時字幕,結束後多等 1–2 秒 |
+| Windows 10/11 | `*-setup.exe` 或 `*.msi` | 還沒有程式碼簽章:SmartScreen 出現警告時,點「其他資訊 → 仍要執行」 |
+| macOS | `*.dmg` | 還沒有簽章:第一次開啟時對 app 按右鍵 → 打開。錄音前會詢問麥克風權限 |
+| Fedora / RHEL | `*.rpm` | `sudo dnf install ./PromptEverywhere-*.rpm` |
+| Ubuntu / Debian | `*.deb` | `sudo apt install ./PromptEverywhere_*.deb` |
+| 其他 Linux | `*.AppImage` | `chmod +x` 後直接執行 |
 
-哪個最準取決於你的口音和用詞,建議用自己的錄音比較。先把想比較的 provider 都填好 API key,然後:
+macOS 版目前是實驗性質,還沒有在實機上測試過。
 
-```bash
-# 錄幾段平常講話的內容(Ctrl+C 結束)
-pw-record --rate 16000 --channels 1 --format s16 clip1.wav
+## 第一次使用
 
-# 同時送給所有已填 key 的 provider,並排列出結果與收尾等待時間
-kde-voice-input --compare clip*.wav
+打開 app 後,精靈會帶你完成 4 步:
+
+1. **選辨識服務**:
+   - 願意付一點錢:選 **Soniox**,最準,每小時約 US$0.12。
+   - 想先免費用:選 **Deepgram**,註冊送 US$200 試用額度。
+   - 想完全離線:選**本機模型**(即將推出)。
+2. **貼上 API key** 並驗證。
+3. **設定快捷鍵**。預設值:Linux `Meta+H`、Windows `Ctrl+Alt+Space`、macOS `⌥Space`。
+4. **試講一句**。
+
+之後點系統匣圖示可以開始聆聽、複製最近的紀錄、切換辨識服務或打開設定。
+
+從舊版 kde-voice-input 升級的話,`~/.config/kde-voice-input/config.ini` 會在第一次啟動時自動轉過來,包括 API key。
+
+## 功能與平台差異
+
+| 功能 | Linux(KDE Wayland) | Windows | macOS |
+|---|---|---|---|
+| 全域快捷鍵、即時字幕、剪貼簿 | ✓ | ✓ | ✓ |
+| 錄音時暫停音樂、靜音耳機 | ✓ | 開發中 | 開發中 |
+| 錄音時靜音 Discord 等 app 的麥克風 | ✓ | 開發中 | ✗(系統不允許) |
+| 自動貼上 | 需要 ydotool | 開發中 | 開發中 |
+
+## 問題回報
+
+執行紀錄存在資料夾的 `app.log`。Linux 是 `~/.local/share/prompteverywhere/app.log`。
+
+## 開發
+
+```
+crates/core      辨識服務、斷句、繁體轉換、設定、紀錄(不碰 UI 與作業系統)
+crates/platform  跟作業系統有關的整合(錄音時暫停媒體、靜音)
+app/             Tauri 2 app:tray、視窗、快捷鍵、錄音;app/ui 是介面(純 HTML/JS,無建置步驟)
+legacy/          舊版 Python 實作(kde-voice-input),僅供參考
 ```
 
-## 設定
-
-`~/.config/kde-voice-input/config.ini`:
-
-| 區段 | 選項 | 說明 |
-|---|---|---|
-| `general` | `provider` | `deepgram` / `soniox` / `openai` |
-| `general` | `language` | BCP-47,預設 `zh-TW`;soniox / openai 會自動加英文提示 |
-| `general` | `keywords` | 常講的專有名詞(逗號分隔或一行一個),提示辨識模型;實測可大幅改善英文專有名詞 |
-| `general` | `newline_on_pause` | 講話停頓(一句結束)後自動換行,預設開(僅串流 provider) |
-| `general` | `traditional_chinese` | `zh-TW`/`zh-HK` 時用 opencc 轉成當地繁體用語(需安裝 opencc) |
-| `deepgram` / `soniox` / `openai` | `api_key`、`model` | 各服務的 key 與模型;key 也可用環境變數 `DEEPGRAM_API_KEY` 等 |
-| `openai` | `prompt` | 描述你通常在講什麼,幫助模型判斷用詞 |
-| `focus` | `pause_media` | 錄音時暫停正在播放的媒體(MPRIS,需要 `playerctl`) |
-| `focus` | `mute_output` | 錄音時靜音預設輸出裝置(耳機/喇叭),瀏覽器、遊戲、Discord 語音等所有聲音都先不播,預設開(需要 `wpctl`) |
-| `focus` | `mute_mic_apps` | 錄音時靜音這些 app 的麥克風串流(比對程式名稱),預設 `legcord, discord, vesktop` |
-| `ui` | `opacity` | 背景不透明度 0.0–1.0,文字不受影響 |
-| `ui` | `show_live_transcript` | `false` 時不即時顯示字幕,只顯示聆聽狀態與音量 |
-| `paste` | `auto_paste` | `true` 時透過 ydotool 自動按 Ctrl+V(見下方注意事項) |
-| `paste` | `key_sequence` | 自動貼上的按鍵序列,終端機需改 Ctrl+Shift+V(見檔內註解) |
-| `paste` | `delay_ms` | popup 關閉後等焦點回到原視窗的毫秒數 |
-
-### 關於 Discord 麥克風靜音
-
-靜音是在 PipeWire 層把該 app 的錄音串流設為 mute,對方聽不到你,
-但 **Discord 介面上的靜音圖示不會亮**。只會恢復錄音前沒有被靜音的串流;
-程式若被強制結束沒來得及恢復,下次啟動時會自動補做。
-
-## 自動貼上與 keyd 使用者注意
-
-預設 **不** 自動貼上(Enter 後自己按 `Ctrl+V`),因此不需要任何 root daemon。
-
-若想開 `auto_paste = true`:
-
-1. 安裝並啟用 ydotool:`sudo dnf install ydotool && sudo systemctl enable --now ydotool.service`
-2. **如果你有用 keyd / kanata 等按鍵 remap 工具**:它們會攔截 ydotool 的虛擬鍵盤並二次改寫按鍵
-   (例如 Ctrl/Meta 互換的設定會把 Ctrl+V 變成 Meta+V)。
-   需在 keyd 的 `[ids]` 排除 ydotool 虛擬裝置的 `vendor:product`
-   (ydotoold 跑起來後從 `/proc/bus/input/devices` 查)。
-
-## 開發與發版
-
-- 純 Python 單檔(`dictate.py`),GUI 用 PySide6,錄音直接吃 PipeWire 的 `pw-record`。
-- 新增辨識服務:繼承 `Provider`,實作 `transcribe(audio, sink)`,加進 `PROVIDERS`。
-- 打包用 [nfpm](https://nfpm.goreleaser.com/),一份 `nfpm.yaml` 同時出 RPM 與 DEB:
-  `packaging/build.sh <version>`
-- CI:push 到 `main` 後由 semantic-release 依 [Conventional Commits](https://www.conventionalcommits.org/)
-  自動判版(`feat:` → minor、`fix:` → patch、`BREAKING CHANGE` → major),
-  建 GitHub Release 並附上 RPM/DEB。**commit message 不符合規範就不會觸發發版。**
-
-## 需求
-
-- KDE Plasma 6(Wayland),PipeWire
-- 至少一個辨識服務的 API key(Deepgram 有免費額度)
+- 測試:`cargo test --workspace`
+- 介面預覽:直接用瀏覽器開 `app/ui/settings.html`,會自動改用假資料。
+- 比較各辨識服務:`cargo run -p voice-core --example compare -- 錄音.wav`
+- Linux 上建置 rpm/deb,不需要在主機安裝任何 `-devel` 套件,也不需要 sudo:`packaging/build-in-container.sh`(rootless podman)
+- CI:每次 push 都會建置三個平台的安裝包,放在 Actions 的 artifacts。推 `v*` tag 會另外建立一個草稿 Release。
+- 新增辨識服務:實作 `crates/core/src/providers` 的 `Provider` trait,再加進 `CATALOG`。

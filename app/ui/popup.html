@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隨地語音 Prompt</title>
+<style>
+/* 透明視窗:背景只畫在 .frame 上,字不受透明度影響。顏色跟著主題走 */
+:root { color-scheme: light dark;
+  --bg: light-dark(rgb(250 250 252 / var(--alpha, .88)), rgb(35 38 43 / var(--alpha, .88)));
+  --ink: light-dark(#15171c, #e8e8e8); --dim: light-dark(#6b7280, #8a93a0); --hint: light-dark(#7a808c, #7f8894);
+  --track: light-dark(#e3e5ea, #33363c); --rec: light-dark(#e5372b, #ff5f57); --busy: light-dark(#b45309, #f0b45a);
+  --level: light-dark(#16a34a, #4caf82); --edge: light-dark(#0000001a, #ffffff14); }
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+html, body { margin: 0; background: transparent; font: 15px/1.55 system-ui, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+.frame { background: var(--bg); color: var(--ink); border: 1px solid var(--edge); border-radius: 14px; padding: 14px 18px 12px; width: 520px; max-width: 100vw; box-sizing: border-box; user-select: none; cursor: grab; }
+header { display: flex; align-items: center; gap: 12px; }
+.status { color: var(--rec); font-weight: 700; white-space: nowrap; }
+.status.busy { color: var(--busy); }
+.status.err { color: var(--rec); }
+.meter { flex: 1; height: 6px; background: var(--track); border-radius: 3px; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--level); border-radius: 3px; transition: width .08s linear; }
+.who { font-size: 12px; color: var(--hint); }
+.text { min-height: 64px; margin: 10px 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs, 15px); }
+.text .interim, .text .placeholder { color: var(--dim); }
+.text.err { color: var(--rec); }
+.hint { color: var(--hint); font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+  <header><span class="status" id="status">● 聆聽中…</span><div class="meter"><i id="lv"></i></div><span class="who" id="who"></span></header>
+  <div class="text" id="text" aria-live="polite"></div>
+  <div class="hint" id="hint"></div>
+</div>
+<script type="module" src="popup.js"></script>
+</body>
+</html>
