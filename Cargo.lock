@@ -3118,7 +3118,7 @@ dependencies = [
 
 [[package]]
 name = "prompteverywhere"
-version = "0.1.3"
+version = "3.0.0"
 dependencies = [
  "anyhow",
  "arboard",

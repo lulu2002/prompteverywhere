@@ -59,5 +59,5 @@ legacy/          舊版 Python 實作(kde-voice-input),僅供參考
 - 介面預覽:直接用瀏覽器開 `app/ui/settings.html`,會自動改用假資料。
 - 比較各辨識服務:`cargo run -p voice-core --example compare -- 錄音.wav`
 - Linux 上建置 rpm/deb,不需要在主機安裝任何 `-devel` 套件,也不需要 sudo:`packaging/build-in-container.sh`(rootless podman)
-- CI:每次 push 都會建置三個平台的安裝包,放在 Actions 的 artifacts。推 `v*` tag 會另外建立一個草稿 Release。
+- CI:每次 push 都會建置三個平台的安裝包,放在 Actions 的 artifacts。推 `v*` tag 會建立 Release:三個平台都建置成功後才公開。
 - 新增辨識服務:實作 `crates/core/src/providers` 的 `Provider` trait,再加進 `CATALOG`。
