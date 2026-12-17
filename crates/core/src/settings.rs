@@ -23,6 +23,8 @@ pub struct Settings {
     pub newline_on_pause: bool,
     /// language 為 zh-TW / zh-HK 時,輸出轉成當地繁體用語。
     pub traditional_chinese: bool,
+    /// 連續幾分鐘沒聲音就自動結束錄音(忘了按停止時不要一直計費);0 = 不自動結束。
+    pub idle_stop_minutes: u32,
     /// 各服務的 key / 模型,以 provider id 為鍵。
     pub providers: BTreeMap<String, ProviderConfig>,
     pub hotkey: String,
@@ -114,6 +116,7 @@ impl Default for Settings {
             keywords: Vec::new(),
             newline_on_pause: true,
             traditional_chinese: true,
+            idle_stop_minutes: 3,
             providers: BTreeMap::new(),
             hotkey: default_hotkey().into(),
             focus: FocusSettings::default(),
@@ -262,5 +265,6 @@ mod tests {
         assert_eq!(s.ui.opacity, 0.5);
         assert!(s.ui.show_live_transcript);
         assert_eq!(s.history.max_entries, 500);
+        assert_eq!(s.idle_stop_minutes, 3);
     }
 }

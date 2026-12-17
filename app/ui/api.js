@@ -73,7 +73,7 @@ const CATALOG = [
 
 let settings = {
   provider: 'soniox', language: 'zh-TW', keywords: ['ItemsAdder', 'Nexo', 'BetterHud'],
-  newline_on_pause: true, traditional_chinese: true,
+  newline_on_pause: true, traditional_chinese: true, idle_stop_minutes: 3,
   providers: { soniox: { api_key: 'sk-preview-0000', model: '', prompt: '', base_url: '' } },
   hotkey: 'Super+H',
   focus: { pause_media: true, mute_output: true, mute_mic_apps: ['legcord', 'discord', 'vesktop'] },

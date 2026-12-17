@@ -82,6 +82,7 @@ const views = {
     <div class="group">
       ${toggle('newline_on_pause', '停頓時自動換行', '講完一句、停一下就換到下一行（即時字幕的服務才有）')}
       ${toggle('traditional_chinese', '轉成台灣/香港繁體用語', '有些服務會輸出簡體字，開著會自動轉換；已經是繁體就不會動')}
+      ${row('沒聲音時自動結束', '忘了按停止時，避免一直把靜音送去辨識服務計費；0 = 不自動結束', `<input type="number" min="0" max="120" step="1" data-bind="idle_stop_minutes" value="${settings.idle_stop_minutes}" style="width:80px"> <span class="mute" style="align-self:center">分鐘</span>`)}
     </div>
     <p class="small mute"><a href="#" id="rerun">重新執行首次設定精靈</a></p>`,
 

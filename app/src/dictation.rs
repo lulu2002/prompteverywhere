@@ -3,7 +3,7 @@
 //! 狀態只有一份(`AppState::dictation`),快捷鍵、tray、popup 的 Enter/Esc 都透過這裡的
 //! [`toggle`] / [`finish`] / [`cancel`] 操作。鎖只在很短的區段持有,不跨 await。
 
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -54,6 +54,29 @@ struct TranscriptPayload {
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
+/// 音量(0–100)低於這個值算沒在講話。實測安靜房間約 1,講話通常 30 以上。
+const SILENT_LEVEL: u8 = 8;
+
+/// 數連續幾塊(每塊 100ms)是靜音;剛好滿 `minutes` 分鐘時回 true,只回一次。0 分鐘 = 停用。
+struct IdleDetector {
+    silent: AtomicU32,
+    limit: u32,
+}
+
+impl IdleDetector {
+    fn new(minutes: u32) -> Self {
+        Self { silent: AtomicU32::new(0), limit: minutes.saturating_mul(600) }
+    }
+
+    fn tick(&self, level: u8) -> bool {
+        if self.limit == 0 || level >= SILENT_LEVEL {
+            self.silent.store(0, Ordering::Relaxed);
+            return false;
+        }
+        self.silent.fetch_add(1, Ordering::Relaxed) + 1 == self.limit
+    }
+}
+
 fn emit_state(app: &AppHandle, kind: &str, message: &str) {
     let _ = app.emit("state", StatePayload { kind, message });
 }
@@ -82,12 +105,25 @@ pub fn start(app: &AppHandle, mode: Mode, done: Option<oneshot::Sender<String>>)
     let provider = providers::build(&settings, &settings.provider)?;
     applog!("開始 mode={mode:?} provider={}", provider.id());
     let (tx, rx) = mpsc::channel(256);
+    let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
     let level_app = app.clone();
+    let idle_minutes = settings.idle_stop_minutes;
+    let idle = IdleDetector::new(idle_minutes);
     let capture = audio::start(tx, move |lv| {
         let _ = level_app.emit("level", lv);
+        if idle.tick(lv) {
+            // 這裡在錄音 thread 上,finish 會 join 這條 thread,得換個地方呼叫
+            let app = level_app.clone();
+            tauri::async_runtime::spawn(async move {
+                if slot(&app).as_ref().is_some_and(|r| r.id == id) {
+                    applog!("連續 {idle_minutes} 分鐘沒聲音,自動結束");
+                    notify(&app, "已自動結束語音輸入", &format!("連續 {idle_minutes} 分鐘沒有聲音"));
+                    finish(&app);
+                }
+            });
+        }
     })?;
 
-    let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
     let latest = Arc::new(Mutex::new(String::new()));
     let guard = (mode == Mode::Normal).then(|| {
         FocusGuard::new(FocusOptions {
@@ -285,4 +321,32 @@ pub fn notify(_app: &AppHandle, title: &str, body: &str) {
     applog!("通知:{title}:{body}");
     #[cfg(target_os = "linux")]
     let _ = std::process::Command::new("notify-send").args(["-a", "隨地語音 Prompt", title, body]).spawn();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn idle_detector_fires_once_after_continuous_silence() {
+        let d = IdleDetector::new(3);
+        assert!((1..1800).all(|_| !d.tick(0)));
+        assert!(d.tick(0));
+        assert!(!d.tick(0), "只觸發一次");
+    }
+
+    #[test]
+    fn idle_detector_resets_on_speech() {
+        let d = IdleDetector::new(1);
+        (1..600).for_each(|_| assert!(!d.tick(SILENT_LEVEL - 1)));
+        assert!(!d.tick(SILENT_LEVEL));
+        assert!((1..600).all(|_| !d.tick(0)));
+        assert!(d.tick(0));
+    }
+
+    #[test]
+    fn idle_detector_zero_minutes_never_fires() {
+        let d = IdleDetector::new(0);
+        assert!((0..100_000).all(|_| !d.tick(0)));
+    }
 }
