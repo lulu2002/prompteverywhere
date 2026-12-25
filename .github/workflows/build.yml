@@ -70,7 +70,7 @@ jobs:
             args: --bundles nsis,msi
             out: target/release/bundle
           - name: macos
-            os: macos-latest
+            os: macos-15-intel
             args: --target universal-apple-darwin --bundles app,dmg
             out: target/universal-apple-darwin/release/bundle
     runs-on: ${{ matrix.os }}
