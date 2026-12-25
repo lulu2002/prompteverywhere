@@ -59,5 +59,6 @@ legacy/          舊版 Python 實作(kde-voice-input),僅供參考
 - 介面預覽:直接用瀏覽器開 `app/ui/settings.html`,會自動改用假資料。
 - 比較各辨識服務:`cargo run -p voice-core --example compare -- 錄音.wav`
 - Linux 上建置 rpm/deb,不需要在主機安裝任何 `-devel` 套件,也不需要 sudo:`packaging/build-in-container.sh`(rootless podman)
+- Mac 上建置並安裝到「應用程式」:`packaging/build-macos.sh --install`。會用鑰匙圈裡的 Apple 憑證簽章,之後重新建置不會再重問麥克風權限(CI 的 dmg 是 ad-hoc 簽章,每個版本仍會問一次)。
 - CI:每次 push 都會建置三個平台的安裝包,放在 Actions 的 artifacts。推 `v*` tag 會建立 Release:三個平台都建置成功後才公開。
 - 新增辨識服務:實作 `crates/core/src/providers` 的 `Provider` trait,再加進 `CATALOG`。
