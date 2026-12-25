@@ -10,7 +10,7 @@
 | 平台 | 檔案 | 備註 |
 |---|---|---|
 | Windows 10/11 | `*-setup.exe` 或 `*.msi` | 還沒有程式碼簽章:SmartScreen 出現警告時,點「其他資訊 → 仍要執行」 |
-| macOS | `*.dmg` | 還沒有簽章:第一次開啟時對 app 按右鍵 → 打開。錄音前會詢問麥克風權限 |
+| macOS | `*.dmg` | 先把 app 拖進「應用程式」再打開。還沒有 Apple 開發者簽章:第一次開啟被擋下時,到「系統設定 → 隱私權與安全性」按「強制打開」。第一次錄音會詢問麥克風權限,每次更新版本後會再問一次 |
 | Fedora / RHEL | `*.rpm` | `sudo dnf install ./PromptEverywhere-*.rpm` |
 | Ubuntu / Debian | `*.deb` | `sudo apt install ./PromptEverywhere_*.deb` |
 | 其他 Linux | `*.AppImage` | `chmod +x` 後直接執行 |

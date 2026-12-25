@@ -102,6 +102,17 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: npx --yes @tauri-apps/cli@2 build ${{ matrix.args }}
 
+      # 簽章沒綁 bundle ID 的話,macOS 認不得這個 app,每次打開都會重問麥克風權限
+      - name: 檢查 macOS 簽章
+        if: matrix.name == 'macos'
+        run: |
+          app="${{ matrix.out }}/macos/PromptEverywhere.app"
+          codesign --verify --deep --strict --all-architectures --verbose=2 "$app"
+          for arch in arm64 x86_64; do
+            codesign -dv --arch "$arch" "$app" 2>&1 | tee sig.txt
+            grep -qx 'Identifier=app.prompteverywhere' sig.txt
+          done
+
       - name: 上傳安裝包
         uses: actions/upload-artifact@v4
         with:
